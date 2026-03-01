@@ -23,6 +23,34 @@ def find_first_root(
     target: float,
     tol: float,
 ) -> t.Optional[bisection_result.BisectionResult[float]]:
+    """Return the leftmost ``x`` in ``[a, b]`` where ``f(x) ≈ target``.
+
+    Works with both ascending and descending monotone functions. Returns
+    immediately if ``f(a) == target``. Returns ``None`` if the target is
+    outside the range of ``f`` over ``[a, b]`` or if ``f`` is flat.
+
+    Args:
+        f: A monotone callable (ascending or descending).
+        a: Left endpoint of the search interval.
+        b: Right endpoint of the search interval. Must satisfy ``a < b``.
+        target: The function value to locate.
+        tol: Convergence tolerance. Stop when the bracket width is ``<= tol``.
+            Must be a finite positive number.
+
+    Returns:
+        A :class:`~pybisect.bisection_result.BisectionResult` at the leftmost
+        crossing, or ``None`` if no crossing exists in ``[a, b]``.
+
+    Raises:
+        ValueError: If ``tol`` is not a finite positive number or ``a >= b``.
+
+    Example:
+        >>> import math
+        >>> import pybisect
+        >>> result = pybisect.find_first_root(math.sqrt, a=0.0, b=100.0, target=5.0, tol=1e-9)
+        >>> round(result.x, 1)
+        25.0
+    """
     if not (0 < tol < math.inf):
         raise ValueError(f"tol must be a finite positive number, got {tol}")
     if not (a < b):
@@ -62,6 +90,34 @@ def find_last_root(
     target: float,
     tol: float,
 ) -> t.Optional[bisection_result.BisectionResult[float]]:
+    """Return the rightmost ``x`` in ``[a, b]`` where ``f(x) ≈ target``.
+
+    Works with both ascending and descending monotone functions. Returns
+    ``None`` if the target is outside the range of ``f`` over ``[a, b]``
+    or if ``f`` is flat.
+
+    Args:
+        f: A monotone callable (ascending or descending).
+        a: Left endpoint of the search interval.
+        b: Right endpoint of the search interval. Must satisfy ``a < b``.
+        target: The function value to locate.
+        tol: Convergence tolerance. Stop when the bracket width is ``<= tol``.
+            Must be a finite positive number.
+
+    Returns:
+        A :class:`~pybisect.bisection_result.BisectionResult` at the rightmost
+        crossing, or ``None`` if no crossing exists in ``[a, b]``.
+
+    Raises:
+        ValueError: If ``a >= b``.
+
+    Example:
+        >>> import math
+        >>> import pybisect
+        >>> result = pybisect.find_last_root(math.sqrt, a=0.0, b=100.0, target=5.0, tol=1e-9)
+        >>> round(result.x, 1)
+        25.0
+    """
     if not (a < b):
         raise ValueError(f"a must be less than b, got a={a}, b={b}")
     res = find_first_root(
@@ -125,7 +181,29 @@ def sequence_find_first(
     b: int,
     target: float,
 ) -> t.Optional[int]:
-    """Return the minimum index in [a, b] where f(i) == target, or None. f must be monotone."""
+    """Return the minimum index in ``[a, b]`` where ``f(i) == target``, or ``None``.
+
+    Accepts a callable ``f(i)`` or any sequence (list, tuple, etc.).  The
+    sequence must be strictly monotone (ascending or descending) over
+    ``[a, b]``.
+
+    Args:
+        f: A monotone callable or sequence.
+        a: Start of the index range (inclusive).
+        b: End of the index range (inclusive).
+        target: The value to search for.
+
+    Returns:
+        The smallest index where ``f(i) == target``, or ``None`` if the value
+        is not present in the range.
+
+    Raises:
+        ValueError: If ``f(a) == f(b)`` (flat sequence).
+
+    Example:
+        >>> pybisect.sequence_find_first([1, 3, 3, 3, 7], a=0, b=4, target=3)
+        1
+    """
     return _sequence_find_first(_to_callable(f), a, b, target)
 
 
@@ -135,7 +213,29 @@ def sequence_find_last(
     b: int,
     target: float,
 ) -> t.Optional[int]:
-    """Return the maximum index in [a, b] where f(i) == target, or None. f must be monotone."""
+    """Return the maximum index in ``[a, b]`` where ``f(i) == target``, or ``None``.
+
+    Accepts a callable ``f(i)`` or any sequence (list, tuple, etc.).  The
+    sequence must be strictly monotone (ascending or descending) over
+    ``[a, b]``.
+
+    Args:
+        f: A monotone callable or sequence.
+        a: Start of the index range (inclusive).
+        b: End of the index range (inclusive).
+        target: The value to search for.
+
+    Returns:
+        The largest index where ``f(i) == target``, or ``None`` if the value
+        is not present in the range.
+
+    Raises:
+        ValueError: If ``f(a) == f(b)`` (flat sequence).
+
+    Example:
+        >>> pybisect.sequence_find_last([1, 3, 3, 3, 7], a=0, b=4, target=3)
+        3
+    """
     g = _to_callable(f)
     result = _sequence_find_first(f=lambda j: g(-j), a=-b, b=-a, target=target)
     return -result if result is not None else None
@@ -147,9 +247,31 @@ def sequence_predecessor(
     b: int,
     target: float,
 ) -> t.Optional[bisection_result.BisectionResult[int]]:
-    """Return (index, value) of the element just before target's position in [a, b], or None.
-    For ascending f this has f(i) < target; for descending f this has f(i) > target.
-    f must be monotone."""
+    """Return the element at the highest index strictly before target's position.
+
+    The predecessor is the element at the largest index in ``[a, b]`` whose
+    position is strictly less than target's position.  For an ascending
+    sequence this element has ``f(i) < target``; for a descending sequence it
+    has ``f(i) > target``.
+
+    Args:
+        f: A monotone callable or sequence.
+        a: Start of the index range (inclusive).
+        b: End of the index range (inclusive).
+        target: The reference value.
+
+    Returns:
+        A :class:`~pybisect.bisection_result.BisectionResult` for the
+        predecessor element, or ``None`` if target's position is at or before
+        index ``a``.
+
+    Raises:
+        ValueError: If ``f(a) == f(b)`` and ``a != b`` (flat sequence).
+
+    Example:
+        >>> pybisect.sequence_predecessor([1, 3, 3, 3, 7], a=0, b=4, target=3)
+        BisectionResult(x=0, fx=1)
+    """
     g = _to_callable(f)
     if a > b:
         return None
@@ -179,9 +301,31 @@ def sequence_successor(
     b: int,
     target: float,
 ) -> t.Optional[bisection_result.BisectionResult[int]]:
-    """Return (index, value) of the element just after target's position in [a, b], or None.
-    For ascending f this has f(i) > target; for descending f this has f(i) < target.
-    f must be monotone."""
+    """Return the element at the lowest index strictly after target's position.
+
+    The successor is the element at the smallest index in ``[a, b]`` whose
+    position is strictly greater than target's position.  For an ascending
+    sequence this element has ``f(i) > target``; for a descending sequence it
+    has ``f(i) < target``.
+
+    Args:
+        f: A monotone callable or sequence.
+        a: Start of the index range (inclusive).
+        b: End of the index range (inclusive).
+        target: The reference value.
+
+    Returns:
+        A :class:`~pybisect.bisection_result.BisectionResult` for the
+        successor element, or ``None`` if target's position is at or after
+        index ``b``.
+
+    Raises:
+        ValueError: If ``f(a) == f(b)`` and ``a != b`` (flat sequence).
+
+    Example:
+        >>> pybisect.sequence_successor([1, 3, 3, 3, 7], a=0, b=4, target=3)
+        BisectionResult(x=4, fx=7)
+    """
     g = _to_callable(f)
     if a > b:
         return None

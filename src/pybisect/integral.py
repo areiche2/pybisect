@@ -18,6 +18,41 @@ def bisect_left(
     bisection_result.BisectionResult[int],
     bisection_result.BisectionResult[int],
 ]:
+    """Bisect a monotone integer function to find its leftmost crossing.
+
+    Requires ``f(a) < target <= f(b)`` and ``b > a``. Converges to the
+    adjacent pair ``(left, right)`` where ``right.x - left.x == 1`` and
+    ``f(left.x) < target <= f(right.x)``.
+
+    If ``b - a == 1`` on entry the loop is skipped and the endpoints are
+    returned directly.
+
+    Args:
+        f: A monotone ascending callable on integers.
+        a: Left endpoint of the search interval (inclusive).
+        b: Right endpoint of the search interval (inclusive). Must satisfy
+            ``b > a``.
+        target: The value to search for.
+        max_iter: Maximum number of iterations before raising
+            :exc:`ConvergenceError`. Defaults to 100.
+
+    Returns:
+        A 2-tuple ``(left, right)`` of
+        :class:`~pybisect.bisection_result.BisectionResult` values where
+        ``right.x - left.x == 1``.
+
+    Raises:
+        ValueError: If ``b <= a`` or the bracketing invariant
+            ``f(a) < target <= f(b)`` is violated.
+        ConvergenceError: If convergence is not reached within ``max_iter``
+            iterations.
+
+    Example:
+        >>> from pybisect import integral
+        >>> left, right = integral.bisect_left(lambda i: i * 2, a=0, b=10, target=7)
+        >>> left.x, right.x
+        (3, 4)
+    """
     if not (b > a):
         raise ValueError(f"b must be greater than a, got a={a}, b={b}")
     fa, fb = f(a), f(b)
@@ -56,6 +91,41 @@ def bisect_right(
     bisection_result.BisectionResult[int],
     bisection_result.BisectionResult[int],
 ]:
+    """Bisect a monotone integer function to find its rightmost crossing.
+
+    Requires ``f(a) <= target < f(b)`` and ``b > a``. Converges to the
+    adjacent pair ``(left, right)`` where ``right.x - left.x == 1`` and
+    ``f(left.x) <= target < f(right.x)``.
+
+    If ``b - a == 1`` on entry the loop is skipped and the endpoints are
+    returned directly.
+
+    Args:
+        f: A monotone ascending callable on integers.
+        a: Left endpoint of the search interval (inclusive).
+        b: Right endpoint of the search interval (inclusive). Must satisfy
+            ``b > a``.
+        target: The value to search for.
+        max_iter: Maximum number of iterations before raising
+            :exc:`ConvergenceError`. Defaults to 100.
+
+    Returns:
+        A 2-tuple ``(left, right)`` of
+        :class:`~pybisect.bisection_result.BisectionResult` values where
+        ``right.x - left.x == 1``.
+
+    Raises:
+        ValueError: If ``b <= a`` or the bracketing invariant
+            ``f(a) <= target < f(b)`` is violated.
+        ConvergenceError: If convergence is not reached within ``max_iter``
+            iterations.
+
+    Example:
+        >>> from pybisect import integral
+        >>> left, right = integral.bisect_right(lambda i: i * 2, a=0, b=10, target=6)
+        >>> left.x, right.x
+        (3, 4)
+    """
     if not (b > a):
         raise ValueError(f"b must be greater than a, got a={a}, b={b}")
     fa, fb = f(a), f(b)

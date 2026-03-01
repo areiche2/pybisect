@@ -21,6 +21,38 @@ def bisect_left(
     bisection_result.BisectionResult[float],
     bisection_result.BisectionResult[float],
 ]:
+    """Bisect a continuous ascending function to find its leftmost crossing.
+
+    Requires ``f(a) < target <= f(b)`` and ``a < b``. Converges to the
+    smallest ``x`` in ``[a, b]`` where ``f(x) >= target``.
+
+    Args:
+        f: A monotone ascending callable.
+        a: Left endpoint of the search interval.
+        b: Right endpoint of the search interval.
+        target: The value to search for.
+        tol: Stop when ``b - a <= tol``. Must be a finite positive number.
+        max_iter: Maximum number of iterations before raising
+            :exc:`ConvergenceError`. Defaults to 100.
+
+    Returns:
+        A 3-tuple ``(midpoint, left_bracket, right_bracket)`` of
+        :class:`~pybisect.bisection_result.BisectionResult` values. The
+        midpoint is the current best estimate; the brackets bound the crossing.
+
+    Raises:
+        ValueError: If ``tol`` is not a finite positive number, ``a >= b``,
+            or the bracketing invariant ``f(a) < target <= f(b)`` is violated.
+        ConvergenceError: If the bracket does not narrow to ``tol`` within
+            ``max_iter`` iterations.
+
+    Example:
+        >>> import math
+        >>> from pybisect import real
+        >>> mid, left, right = real.bisect_left(math.sqrt, a=0.0, b=100.0, target=5.0, tol=1e-9)
+        >>> round(mid.x, 4)
+        25.0
+    """
     if not (0 < tol < math.inf):
         raise ValueError(f"tol must be a finite positive number, got {tol}")
     if not (a < b):
@@ -66,6 +98,37 @@ def bisect_right(
     bisection_result.BisectionResult[float],
     bisection_result.BisectionResult[float],
 ]:
+    """Bisect a continuous ascending function to find its rightmost crossing.
+
+    Requires ``f(a) <= target < f(b)`` and ``a < b``. Converges to the
+    largest ``x`` in ``[a, b]`` where ``f(x) <= target``.
+
+    Args:
+        f: A monotone ascending callable.
+        a: Left endpoint of the search interval.
+        b: Right endpoint of the search interval.
+        target: The value to search for.
+        tol: Stop when ``b - a <= tol``. Must be a finite positive number.
+        max_iter: Maximum number of iterations before raising
+            :exc:`ConvergenceError`. Defaults to 100.
+
+    Returns:
+        A 3-tuple ``(midpoint, left_bracket, right_bracket)`` of
+        :class:`~pybisect.bisection_result.BisectionResult` values.
+
+    Raises:
+        ValueError: If ``tol`` is not a finite positive number, ``a >= b``,
+            or the bracketing invariant ``f(a) <= target < f(b)`` is violated.
+        ConvergenceError: If the bracket does not narrow to ``tol`` within
+            ``max_iter`` iterations.
+
+    Example:
+        >>> import math
+        >>> from pybisect import real
+        >>> mid, left, right = real.bisect_right(math.sqrt, a=0.0, b=100.0, target=5.0, tol=1e-9)
+        >>> round(mid.x, 4)
+        25.0
+    """
     if not (0 < tol < math.inf):
         raise ValueError(f"tol must be a finite positive number, got {tol}")
     if not (a < b):
