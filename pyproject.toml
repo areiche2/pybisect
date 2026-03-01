@@ -7,6 +7,7 @@ authors = [
     { name = "areiche2", email = "areiche2@users.noreply.github.com" }
 ]
 requires-python = ">=3.9"
+license = {text = "MIT"}
 dependencies = []
 
 
