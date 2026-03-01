@@ -73,7 +73,8 @@ def bisect_left(
             fb = fm
     else:
         raise ConvergenceError(
-            f"bisect_left did not converge within {max_iter} iterations"
+            f"bisect_left did not converge within {max_iter} iterations",
+            max_iter=max_iter,
         )
     return (
         bisection_result.BisectionResult(x=a, fx=fa),
@@ -146,7 +147,8 @@ def bisect_right(
             fa = fm
     else:
         raise ConvergenceError(
-            f"bisect_right did not converge within {max_iter} iterations"
+            f"bisect_right did not converge within {max_iter} iterations",
+            max_iter=max_iter,
         )
     return (
         bisection_result.BisectionResult(x=a, fx=fa),
