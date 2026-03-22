@@ -148,3 +148,50 @@ def test_find_last_single_element_found():
 
 def test_find_last_single_element_not_found():
     assert sequence_find_last([3], 0, 0, 1) is None
+
+
+# --- None defaults (sequence only) ---
+
+
+def test_find_first_none_both_found():
+    seq = [1, 3, 3, 3, 7]
+    assert sequence_find_first(seq, None, None, 3) == 1
+
+
+def test_find_first_none_a_only():
+    seq = [1, 3, 3, 3, 7]
+    assert sequence_find_first(seq, None, 4, 3) == 1
+
+
+def test_find_first_none_b_only():
+    seq = [1, 3, 3, 3, 7]
+    assert sequence_find_first(seq, 0, None, 3) == 1
+
+
+def test_find_first_none_both_not_found():
+    seq = [1, 3, 5, 7, 9]
+    assert sequence_find_first(seq, None, None, 4) is None
+
+
+def test_find_last_none_both_found():
+    seq = [1, 3, 3, 3, 7]
+    assert sequence_find_last(seq, None, None, 3) == 3
+
+
+def test_find_last_none_both_not_found():
+    seq = [1, 3, 5, 7, 9]
+    assert sequence_find_last(seq, None, None, 4) is None
+
+
+def test_find_first_callable_none_raises():
+    import pytest
+
+    with pytest.raises(ValueError):
+        sequence_find_first(lambda i: i, None, 4, 2)
+
+
+def test_find_last_callable_none_raises():
+    import pytest
+
+    with pytest.raises(ValueError):
+        sequence_find_last(lambda i: i, 0, None, 2)

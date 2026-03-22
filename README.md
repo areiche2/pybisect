@@ -29,6 +29,7 @@ The top-level module offers six ready-to-use functions that return `None` when n
 ### Continuous (real-valued) functions
 
 ```python
+import math
 import pybisect
 
 # The smallest x in [0, 100] where f(x) >= 5.0, within tolerance 1e-9
@@ -44,6 +45,8 @@ result = pybisect.find_last_root(f=math.sqrt, a=0, b=100, target=5.0, tol=1e-9)
 | `find_first_root(f, a, b, target, tol)` | `BisectionResult \| None` | Leftmost `x` where `f(x) ≈ target` |
 | `find_last_root(f, a, b, target, tol)` | `BisectionResult \| None` | Rightmost `x` where `f(x) ≈ target` |
 
+Both functions work with **ascending and descending** monotone functions — direction is detected automatically from `f(a)` and `f(b)`.
+
 `tol` must be a finite positive number. `a < b` is required. Returns `None` if the target is out of range or if `f` is constant over `[a, b]`. Returns immediately with `BisectionResult(x=a, fx=f(a))` if `f(a) == target`.
 
 ### Integer (sequence) functions
@@ -54,28 +57,37 @@ You can pass either a **callable** `f(i)` or a **sequence** (list, tuple, etc.) 
 
 The input must be **strictly monotone** over `[a, b]`. Passing a flat or non-monotone sequence raises `ValueError`.
 
+When `f` is a **sequence**, `a` and `b` may be `None`; they default to `0` and `len(f) - 1` respectively. When `f` is a **callable**, `a` and `b` must be provided — `None` raises `ValueError`.
+
 ```python
 import pybisect
 
 data = [1, 3, 3, 3, 7, 9]
 
-# Pass the list directly
+# Pass the list directly with explicit bounds
 pybisect.sequence_find_first(data, a=0, b=5, target=3)   # 1
 pybisect.sequence_find_last(data, a=0, b=5, target=3)    # 3
 pybisect.sequence_predecessor(data, a=0, b=5, target=3)  # BisectionResult(x=0, fx=1)
 pybisect.sequence_successor(data, a=0, b=5, target=3)    # BisectionResult(x=4, fx=7)
 
-# Or pass a callable
+# Or omit a and b to search the whole sequence
+pybisect.sequence_find_first(data, None, None, target=3)   # 1
+pybisect.sequence_find_last(data, None, None, target=3)    # 3
+pybisect.sequence_predecessor(data, None, None, target=3)  # BisectionResult(x=0, fx=1)
+pybisect.sequence_successor(data, None, None, target=3)    # BisectionResult(x=4, fx=7)
+
+# Or pass a callable (a and b required)
+import pybisect
 f = lambda i: data[i]
 pybisect.sequence_find_first(f, a=0, b=5, target=3)      # 1
 ```
 
 | Function | Returns | Description |
 |---|---|---|
-| `sequence_find_first(f, a, b, target)` | `int \| None` | Minimum index in `[a, b]` where `f(i) == target` |
-| `sequence_find_last(f, a, b, target)` | `int \| None` | Maximum index in `[a, b]` where `f(i) == target` |
-| `sequence_predecessor(f, a, b, target)` | `BisectionResult \| None` | Element at the largest index strictly before target's position |
-| `sequence_successor(f, a, b, target)` | `BisectionResult \| None` | Element at the smallest index strictly after target's position |
+| `sequence_find_first(f, a, b, target)` | `int \| None` | Minimum index in `[a, b]` where `f(i) == target`. `a`/`b` may be `None` when `f` is a sequence. |
+| `sequence_find_last(f, a, b, target)` | `int \| None` | Maximum index in `[a, b]` where `f(i) == target`. `a`/`b` may be `None` when `f` is a sequence. |
+| `sequence_predecessor(f, a, b, target)` | `BisectionResult \| None` | Element at the largest index strictly before target's position. `a`/`b` may be `None` when `f` is a sequence. |
+| `sequence_successor(f, a, b, target)` | `BisectionResult \| None` | Element at the smallest index strictly after target's position. `a`/`b` may be `None` when `f` is a sequence. |
 
 **Predecessor** and **successor** are defined purely by index position — not by value:
 
@@ -92,43 +104,78 @@ Passing a flat or non-monotone sequence raises `ValueError`.
 
 For direct control over the bisection loop, import the primitive modules.
 
-The low-level primitives require a **monotone ascending** function — the bracketing invariants encode this directly. To use them with a descending function, reflect the domain: pass `f=lambda x: g(-x), a=-b, b=-a`.
+### Naming conventions
+
+The `_left` / `_right` suffix follows the same convention as Python's `bisect` module: it controls where the result lands relative to a run of equal values.
+
+- **`bisect_left`** — result is the **leftmost** valid position (before equal elements)
+- **`bisect_right`** — result is the **rightmost** valid position (after equal elements)
+
+The strict inequality in the bracketing invariant always falls on the **`a`-side** (left endpoint):
+
+| | Ascending | Descending (`_desc`) |
+|---|---|---|
+| `bisect_left` | `f(a) < target <= f(b)` | `f(a) > target >= f(b)` |
+| `bisect_right` | `f(a) <= target < f(b)` | `f(a) >= target > f(b)` |
+
+Unlike the high-level API, the low-level functions do **not** detect direction. You must choose the correct function for your function's known direction: `bisect_left` / `bisect_right` for ascending, `bisect_left_desc` / `bisect_right_desc` for descending. Passing the wrong variant will raise `ValueError` when the bracketing invariant is checked on entry.
 
 ### `pybisect.real` — continuous bisection
 
 ```python
-from pybisect import real
+import pybisect.real
 
-# Returns (midpoint, left_bracket, right_bracket) as BisectionResult triples.
-# Invariant: f(a) < target <= f(b)
-midpoint, left, right = real.bisect_left(f, a, b, target, tol)
+# Ascending. Returns (midpoint, left_bracket, right_bracket) as BisectionResult triples.
+midpoint, left, right = pybisect.real.bisect_left(f, a, b, target, tol)   # f(a) < target <= f(b)
+midpoint, left, right = pybisect.real.bisect_right(f, a, b, target, tol)  # f(a) <= target < f(b)
 
-# Invariant: f(a) <= target < f(b)
-midpoint, left, right = real.bisect_right(f, a, b, target, tol)
+# Descending.
+midpoint, left, right = pybisect.real.bisect_left_desc(f, a, b, target, tol)   # f(a) > target >= f(b)
+midpoint, left, right = pybisect.real.bisect_right_desc(f, a, b, target, tol)  # f(a) >= target > f(b)
 ```
 
-Both functions converge when `b - a <= tol` and return three `BisectionResult` values: the current midpoint estimate and the two bracket endpoints.
+All four functions converge when `b - a <= tol` and return three `BisectionResult` values: the current midpoint estimate and the two bracket endpoints.
 
 ### `pybisect.integral` — integer bisection
 
 ```python
-from pybisect import integral
+import pybisect.integral
 
-# Returns (left, right) where right.x - left.x == 1.
-# Invariant: f(a) < target <= f(b)
-left, right = integral.bisect_left(f, a, b, target)
+# Ascending. Returns (left, right) where right.x - left.x == 1.
+left, right = pybisect.integral.bisect_left(f, a, b, target)   # f(a) < target <= f(b)
+left, right = pybisect.integral.bisect_right(f, a, b, target)  # f(a) <= target < f(b)
 
-# Invariant: f(a) <= target < f(b)
-left, right = integral.bisect_right(f, a, b, target)
+# Descending.
+left, right = pybisect.integral.bisect_left_desc(f, a, b, target)   # f(a) > target >= f(b)
+left, right = pybisect.integral.bisect_right_desc(f, a, b, target)  # f(a) >= target > f(b)
 ```
 
 Convergence is exact: the loop runs until the bracket is a single step wide (`b - a == 1`). Both endpoints are always evaluated — `f(a)` and `f(b)` are called on entry regardless of the initial bracket width. `b > a` is required.
 
 ### Bracketing invariants
 
-| Function | Required on entry |
-|---|---|
-| `bisect_left` | `b > a` and `f(a) < target <= f(b)` |
-| `bisect_right` | `b > a` and `f(a) <= target < f(b)` |
+| Function | Required on entry | Converges to |
+|---|---|---|
+| `bisect_left` | `f(a) < target <= f(b)` | `f(left) < target <= f(right)` |
+| `bisect_right` | `f(a) <= target < f(b)` | `f(left) <= target < f(right)` |
+| `bisect_left_desc` | `f(a) > target >= f(b)` | `f(left) > target >= f(right)` |
+| `bisect_right_desc` | `f(a) >= target > f(b)` | `f(left) >= target > f(right)` |
 
-Both raise `ValueError` if the invariant is not satisfied.
+All four raise `ValueError` if the invariant is not satisfied.
+
+### `ConvergenceError`
+
+All low-level functions raise `pybisect.ConvergenceError` if the loop exhausts `max_iter` iterations without converging. The exception carries two attributes:
+
+- `max_iter` — the limit that was reached
+- `bracket_width` — the bracket width at failure (`float` for `real`, `None` for `integral` which always converges exactly)
+
+```python
+import pybisect.real
+
+try:
+    pybisect.real.bisect_left(f, a, b, target, tol=1e-15, max_iter=10)
+except pybisect.ConvergenceError as e:
+    print(e.max_iter)       # 10
+    print(e.bracket_width)  # remaining bracket width
+```
