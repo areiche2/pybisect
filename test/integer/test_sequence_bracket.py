@@ -149,3 +149,46 @@ def test_successor_single_element():
     assert sequence_successor([5], 0, 0, 3) is None
     assert sequence_successor([5], 0, 0, 5) is None
     assert sequence_successor([5], 0, 0, 7) is None
+
+
+# --- None defaults (sequence only) ---
+
+
+def test_predecessor_none_both():
+    seq = [1, 3, 3, 3, 7]
+    assert sequence_predecessor(seq, None, None, 3) == BisectionResult(x=0, fx=1)
+
+
+def test_predecessor_none_a_only():
+    seq = [1, 3, 3, 3, 7]
+    assert sequence_predecessor(seq, None, 4, 3) == BisectionResult(x=0, fx=1)
+
+
+def test_predecessor_none_b_only():
+    seq = [1, 3, 3, 3, 7]
+    assert sequence_predecessor(seq, 0, None, 3) == BisectionResult(x=0, fx=1)
+
+
+def test_successor_none_both():
+    seq = [1, 3, 3, 3, 7]
+    assert sequence_successor(seq, None, None, 3) == BisectionResult(x=4, fx=7)
+
+
+def test_successor_none_a_only():
+    seq = [1, 3, 3, 3, 7]
+    assert sequence_successor(seq, None, 4, 3) == BisectionResult(x=4, fx=7)
+
+
+def test_successor_none_b_only():
+    seq = [1, 3, 3, 3, 7]
+    assert sequence_successor(seq, 0, None, 3) == BisectionResult(x=4, fx=7)
+
+
+def test_predecessor_callable_none_raises():
+    with pytest.raises(ValueError):
+        sequence_predecessor(lambda i: i, None, 4, 2)
+
+
+def test_successor_callable_none_raises():
+    with pytest.raises(ValueError):
+        sequence_successor(lambda i: i, 0, None, 2)

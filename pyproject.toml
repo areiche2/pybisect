@@ -20,6 +20,9 @@ testpaths = ["test"]
 python_files = ["tests.py", "test_*.py"]
 pythonpath = ["src"]
 
+[tool.mypy]
+strict = true
+
 [tool.ruff.lint.per-file-ignores]
 "test/**" = ["E731"]
 

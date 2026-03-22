@@ -1,7 +1,7 @@
 import typing as t
 
-from pybisect import find_first_root
-from pybisect import _tower
+import pybisect
+import pybisect._tower as _tower
 
 
 def _fill_f(row: int, glass: int) -> t.Callable[[float], float]:
@@ -18,7 +18,7 @@ def main() -> None:
     for row in range(1, rows + 1):
         amounts = []
         for glass in range(1, row + 1):
-            result = find_first_root(
+            result = pybisect.find_first_root(
                 f=_fill_f(row, glass), a=0, b=1e6, target=1.0, tol=1e-6
             )
             amounts.append(result.x if result is not None else float("inf"))
