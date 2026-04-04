@@ -272,6 +272,10 @@ def sequence_predecessor(
     sequence this element has ``f(i) < target``; for a descending sequence it
     has ``f(i) > target``.
 
+    Target does not need to exist in the sequence.  If target is present, the
+    predecessor is the element immediately before it.  If target is absent, the
+    predecessor is the element just before where target would be inserted.
+
     When ``f`` is a sequence, ``a`` and ``b`` may be ``None``; they default to
     ``0`` and ``len(f) - 1`` respectively.
 
@@ -333,6 +337,10 @@ def sequence_successor(
     position is strictly greater than target's position.  For an ascending
     sequence this element has ``f(i) > target``; for a descending sequence it
     has ``f(i) < target``.
+
+    Target does not need to exist in the sequence.  If target is present, the
+    successor is the element immediately after it.  If target is absent, the
+    successor is the element just after where target would be inserted.
 
     When ``f`` is a sequence, ``a`` and ``b`` may be ``None``; they default to
     ``0`` and ``len(f) - 1`` respectively.
